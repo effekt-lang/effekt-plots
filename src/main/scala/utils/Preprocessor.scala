@@ -11,7 +11,7 @@ class TimePreprocessor(matches: js.Date => Boolean) extends Preprocessor {
 }
 
 class SubstitutionPreprocessor(includeKey: String => Boolean, renameKey: String => String) extends Preprocessor {
-  private def filteredFields(value: js.Object): js.Object =
+  def filteredFields(value: js.Object): js.Object =
     js.Object.fromEntries(
       js.Object.entries(Json.fields[js.Any](value))
         .filter { case js.Tuple2(key, _) => includeKey(key) }

@@ -37,6 +37,7 @@ case class PlotData(
   backendReference: js.Array[TimedPoint],
   annotations: js.Array[AnnotationJson],
   reference: Fields[Fields[ReferenceMetric]],
+  profile: Fields[Fields[ProfileMetric]],
   commits: js.Array[CommitJson],
 )
 
@@ -50,6 +51,7 @@ def loadPlotData(interval: DateInterval): Future[PlotData] =
   val backendReference = loadJsonByDate[TimedPoint](interval, "reference")
   val annotations = loadJson[js.Array[AnnotationJson]]("annotations.json")
   val reference = loadJson[Fields[Fields[ReferenceMetric]]]("reference.json")
+  val profile = loadJson[Fields[Fields[ProfileMetric]]]("profile.json")
   val commits = loadJson[js.Array[CommitJson]]("commits.json")
   for {
     phasePoints <- phases
@@ -61,10 +63,11 @@ def loadPlotData(interval: DateInterval): Future[PlotData] =
     backendReferencePoints <- backendReference
     annotationData <- annotations
     referenceResults <- reference
+    profileResults <- profile
     commitData <- commits
   } yield PlotData(
     phasePoints, codeSizePoints, generatedCodeSizePoints, metricPoints, buildPoints,
-    backendPoints, backendReferencePoints, annotationData, referenceResults, commitData
+    backendPoints, backendReferencePoints, annotationData, referenceResults, profileResults, commitData
   )
 
 def loadFileIndex() = loadJson[js.Array[String]]("index.json").map(_.toSet)
@@ -117,12 +120,15 @@ def renderPhaseSection(directory: String, phasesData: js.Array[PhasePoint])(impl
   )
 }
 
-def renderBackendsSection(benchmarkGroup: String, backendsData: js.Array[TimedPoint])(implicit annotationContext: AnnotationContext): HtmlElement = {
+def renderBackendsSection(benchmarkGroup: String, backendsData: js.Array[TimedPoint], profileData: Fields[Fields[ProfileMetric]])(implicit annotationContext: AnnotationContext): HtmlElement = {
   val preprocessor = SubstitutionPreprocessor(
     includeKey = _.startsWith(benchmarkGroup + "/"),
     renameKey = _.replace(benchmarkGroup + "/", "")
   )
   val filteredBackends = preprocessor.filter(backendsData)
+  val filteredProfile = js.Dictionary(profileData.toSeq.map { case (backend, profiles) =>
+    backend -> Json.fields[ProfileMetric](preprocessor.filteredFields(profiles.asInstanceOf[js.Object]))
+  }*)
 
   sectionTag(
     h3(benchmarkGroup, flexBasis.percent(100)),
@@ -132,6 +138,7 @@ def renderBackendsSection(benchmarkGroup: String, backendsData: js.Array[TimedPo
     BackendsMemory(filteredBackends, "llvm").draw(),
     BackendsMemory(filteredBackends, "js").draw(),
     BackendsMemory(filteredBackends, "chez-cps").draw(),
+    BackendsProfile(filteredProfile, "llvm").draw(),
   )
 }
 
@@ -187,7 +194,7 @@ def renderPlots(normalize: Boolean, dateInterval: DateInterval): Future[HtmlElem
     p("The time per phase is extracted using the Effekt `--time json` flag.", flexBasis.percent(100)),
     trackedPhaseDirectories.map(directory => renderPhaseSection(directory, phasesData)),
     h2("Performance over Time", flexBasis.percent(100)),
-    trackedBenchmarks.map(benchmarkGroup => renderBackendsSection(benchmarkGroup, backendsData)),
+    trackedBenchmarks.map(benchmarkGroup => renderBackendsSection(benchmarkGroup, backendsData, plotData.profile)),
     h2("Relative Performance", flexBasis.percent(100)),
     p("Using the latest data point within the selected range.", flexBasis.percent(100)),
     renderReferenceSection(plotData.reference, backendReferenceData),

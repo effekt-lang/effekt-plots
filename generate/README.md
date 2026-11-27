@@ -13,6 +13,9 @@ the exact interactions read `main.sh`.
         benchmarks. By using `gnutime`, it also measures CPU and memory
         usage of all benchmarks in the benchmark config. *(writes data
         to `effekt/`)*
+    -   `profile.sh`: Profiles the heap usage over time of the
+        benchmarks in the benchmark config using Valgrind's Massif.
+        *(writes data to stdout)*
     -   `reference.sh`: Measures the benchmarks in the benchmark config
         in comparison with reference implementations using Hyperfine.
         *(writes data to `effekt/`)*

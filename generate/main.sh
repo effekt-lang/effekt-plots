@@ -7,6 +7,7 @@ set -e
 ./adoption.sh | ./append.sh adoption
 ./reference.sh | ./append.sh reference
 ./benchmarks.sh
+./profile.sh >../data/profile.json
 
 ./cloc.sh | ./append.sh cloc
 ./out_loc.sh | ./append.sh out_loc

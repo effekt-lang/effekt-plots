@@ -35,6 +35,12 @@ trait BackendMetric extends js.Object {
   val arg: Double
 }
 
+trait ProfileMetric extends js.Object {
+  val time: js.UndefOr[js.Array[Double]]
+  val heap: js.UndefOr[js.Array[Double]]
+  val arg: Double
+}
+
 trait SizeMetric extends js.Object {
   val code: Double
 }
