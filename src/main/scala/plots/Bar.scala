@@ -25,7 +25,7 @@ trait Bar extends Generic {
     )
     yAxes = js.Array(
       new ChartYAxe {
-        `type` = "linear"
+        `type` = yAxisType
         ticks = new TickOptions {
           beginAtZero = true
         }

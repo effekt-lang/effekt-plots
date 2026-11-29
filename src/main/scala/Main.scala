@@ -21,11 +21,17 @@ val trackedBenchmarks = js.Array(
   "folklore_to_fact",
 )
 
+val trackedBackends = js.Array("llvm", "js", "chez-cps")
+
+val backendNames = Map("llvm" -> "LLVM", "js" -> "JS", "chez-cps" -> "Chez")
+
 val trackedIndividualBuild = js.Array(
   "examples/casestudies/prettyprinter.effekt.md"
 )
 
 case class DateInterval(start: js.Date, end: js.Date)
+
+case class Settings(normalize: Boolean, logarithmic: Boolean, backends: js.Array[String])
 
 case class PlotData(
   phases: js.Array[PhasePoint],
@@ -120,7 +126,7 @@ def renderPhaseSection(directory: String, phasesData: js.Array[PhasePoint])(impl
   )
 }
 
-def renderBackendsSection(benchmarkGroup: String, backendsData: js.Array[TimedPoint], profileData: Fields[Fields[ProfileMetric]])(implicit annotationContext: AnnotationContext): HtmlElement = {
+def renderBackendsSection(benchmarkGroup: String, backendsData: js.Array[TimedPoint], profileData: Fields[Fields[ProfileMetric]], backends: js.Array[String])(implicit annotationContext: AnnotationContext): HtmlElement = {
   val preprocessor = SubstitutionPreprocessor(
     includeKey = _.startsWith(benchmarkGroup + "/"),
     renameKey = _.replace(benchmarkGroup + "/", "")
@@ -132,13 +138,9 @@ def renderBackendsSection(benchmarkGroup: String, backendsData: js.Array[TimedPo
 
   sectionTag(
     h3(benchmarkGroup, flexBasis.percent(100)),
-    BackendsTime(filteredBackends, "llvm").draw(),
-    BackendsTime(filteredBackends, "js").draw(),
-    BackendsTime(filteredBackends, "chez-cps").draw(),
-    BackendsMemory(filteredBackends, "llvm").draw(),
-    BackendsMemory(filteredBackends, "js").draw(),
-    BackendsMemory(filteredBackends, "chez-cps").draw(),
-    BackendsProfile(filteredProfile, "llvm").draw(),
+    backends.map(backend => BackendsTime(filteredBackends, backend).draw()),
+    backends.map(backend => BackendsMemory(filteredBackends, backend).draw()),
+    backends.map(backend => BackendsProfile(filteredProfile, backend).draw()),
   )
 }
 
@@ -158,11 +160,14 @@ def renderMetricsSection(metricsData: js.Array[TimedPoint])(implicit annotationC
   )
 }
 
-def renderReferenceSection(referenceData: Fields[Fields[ReferenceMetric]], backendReference: js.Array[TimedPoint])(implicit annotationContext: AnnotationContext): HtmlElement = {
+def renderReferenceSection(referenceData: Fields[Fields[ReferenceMetric]], backendReference: js.Array[TimedPoint], backends: js.Array[String])(implicit annotationContext: AnnotationContext): HtmlElement = {
   if (backendReference.isEmpty) return div()
 
   val latestBackendResults = backendReference.last
   val resultsByLanguage = js.Object.assign(js.Object(), latestBackendResults, referenceData.asInstanceOf[js.Object]).asInstanceOf[Fields[Fields[ReferenceMetric]]]
+
+  val hiddenLanguages = trackedBackends.filterNot(backends.contains).map("effekt_" + _)
+  hiddenLanguages.foreach(language => resultsByLanguage.remove(language))
 
   val languages = Json.keys(resultsByLanguage).filter(_ != "meta")
   val benchmarks = languages.flatMap(language => Json.keys(resultsByLanguage(language))).distinct
@@ -174,8 +179,8 @@ def renderReferenceSection(referenceData: Fields[Fields[ReferenceMetric]], backe
   )
 }
 
-def renderPlots(normalize: Boolean, dateInterval: DateInterval): Future[HtmlElement] = loadPlotData(dateInterval).map { plotData =>
-  given annotationContext: AnnotationContext = new AnnotationContext(normalize, plotData.annotations, plotData.commits)
+def renderPlots(settings: Settings, dateInterval: DateInterval): Future[HtmlElement] = loadPlotData(dateInterval).map { plotData =>
+  given annotationContext: AnnotationContext = new AnnotationContext(settings.normalize, settings.logarithmic, plotData.annotations, plotData.commits)
 
   val dateFilter = new TimePreprocessor((date: js.Date) => {
     date.getTime > dateInterval.start.getTime && date.getTime < dateInterval.end.getTime
@@ -194,18 +199,16 @@ def renderPlots(normalize: Boolean, dateInterval: DateInterval): Future[HtmlElem
     p("The time per phase is extracted using the Effekt `--time json` flag.", flexBasis.percent(100)),
     trackedPhaseDirectories.map(directory => renderPhaseSection(directory, phasesData)),
     h2("Performance over Time", flexBasis.percent(100)),
-    trackedBenchmarks.map(benchmarkGroup => renderBackendsSection(benchmarkGroup, backendsData, plotData.profile)),
+    trackedBenchmarks.map(benchmarkGroup => renderBackendsSection(benchmarkGroup, backendsData, plotData.profile, settings.backends)),
     h2("Relative Performance", flexBasis.percent(100)),
     p("Using the latest data point within the selected range.", flexBasis.percent(100)),
-    renderReferenceSection(plotData.reference, backendReferenceData),
+    renderReferenceSection(plotData.reference, backendReferenceData, settings.backends),
     h2("Compiler Build Performance", flexBasis.percent(100)),
     p("The metrics are gathered by measuring `effekt -b <file>` using `gnutime`. Therefore, these metrics include the overhead of JVM.", flexBasis.percent(100)),
     renderMetricsSection(metricsData),
     h2("General Metrics", flexBasis.percent(100)),
     sectionTag(
-      GeneratedCodeSize(generatedCodeSizeData, "llvm").draw(),
-      GeneratedCodeSize(generatedCodeSizeData, "js").draw(),
-      GeneratedCodeSize(generatedCodeSizeData, "chez-cps").draw(),
+      settings.backends.map(backend => GeneratedCodeSize(generatedCodeSizeData, backend).draw()),
       CodeSize(codeSizeData).draw(),
       EffektBuildTime(buildTimeData).draw(),
     ),
@@ -221,10 +224,13 @@ def nWeeksBack(weeks: Int) = {
 val view = {
   val renderBus = new EventBus[HtmlElement]
   var latestRequestId = 0
+  val today = new js.Date().toISOString().split('T')(0)
   val startDate = Var(nWeeksBack(4))
-  val endDate = Var(new js.Date().toISOString().split('T')(0))
+  val endDate = Var(today)
 
   val normalize = Var(false)
+  val logarithmic = Var(false)
+  val backends = Var(trackedBackends.toSet)
 
   def generatePlots(): Unit = {
     latestRequestId += 1
@@ -237,10 +243,13 @@ val view = {
     rangeStart.setUTCHours(0, 0, 0, 0)
     rangeEnd.setUTCHours(23, 59, 59, 999)
 
-    renderPlots(normalize.now(), DateInterval(rangeStart, rangeEnd)).onComplete {
+    val settings = Settings(normalize.now(), logarithmic.now(), trackedBackends.filter(backends.now().contains))
+    renderPlots(settings, DateInterval(rangeStart, rangeEnd)).onComplete {
       case Success(plots) if requestId == latestRequestId =>
         logo.classList.remove("loading")
+        val scrollPosition = dom.window.scrollY
         renderBus.emit(plots)
+        dom.window.scrollTo(0, scrollPosition.toInt)
       case Failure(error) if requestId == latestRequestId =>
         logo.classList.remove("loading")
         dom.console.error(error)
@@ -249,33 +258,71 @@ val view = {
     }
   }
 
+  def settingButton(label: String, active: Signal[Boolean], update: () => Unit) =
+    button(
+      label,
+      cls.toggle("active") <-- active,
+      onClick --> { _ =>
+        update()
+        generatePlots()
+      }
+    )
+
+  def rangeButton(label: String, start: String) =
+    settingButton(label, startDate.signal.combineWith(endDate.signal).map(_ == (start, today)), () => {
+      startDate.set(start)
+      endDate.set(today)
+    })
+
+  def backendButton(backend: String) =
+    settingButton(backendNames(backend), backends.signal.map(_.contains(backend)), () =>
+      backends.update(selected => if (selected.contains(backend)) selected - backend else selected + backend)
+    )
+
   div(
     onMountCallback(_ => generatePlots()),
     div(
-      className := "control",
-      input(
-        typ := "date",
-        value <-- startDate,
-        onInput.mapToValue --> startDate
+      className := "controls",
+      div(
+        className := "control-row",
+        div(
+          className := "control",
+          input(
+            typ := "date",
+            value <-- startDate,
+            onInput.mapToValue --> startDate
+          ),
+          "to",
+          input(
+            typ := "date",
+            value <-- endDate,
+            onInput.mapToValue --> endDate
+          ),
+          button(
+            "select",
+            onClick --> { _ => generatePlots() }
+          ),
+        ),
       ),
-      "to",
-      input(
-        typ := "date",
-        value <-- endDate,
-        onInput.mapToValue --> endDate
+      div(
+        className := "control-row",
+        div(
+          className := "control",
+          rangeButton("all time", "2024-04-01"),
+          rangeButton("last year", nWeeksBack(52)),
+          rangeButton("last month", nWeeksBack(4)),
+          rangeButton("last week", nWeeksBack(1)),
+        ),
+        div(
+          className := "control",
+          trackedBackends.map(backendButton),
+        ),
+        div(
+          className := "control",
+          settingButton("normalize", normalize.signal, () => normalize.update(!_)),
+          settingButton("log scale", logarithmic.signal, () => logarithmic.update(!_)),
+        ),
       ),
-      button(
-        "generate",
-        onClick --> { _ => generatePlots() }
-      ),
-    ),
-    div(
-      className := "control",
-      button("toggle normalization", onClick --> {_ => normalize.update(!_) }),
-      button("all time", onClick --> {_ => startDate.set("2024-04-01") }),
-      button("last year", onClick --> {_ => startDate.set(nWeeksBack(52)) }),
-      button("last month", onClick --> {_ => startDate.set(nWeeksBack(4)) }),
-      button("last week", onClick --> {_ => startDate.set(nWeeksBack(1)) })
     ),
     div(
       idAttr := "main",

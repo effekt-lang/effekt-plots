@@ -2,6 +2,7 @@ html, body {
     font-family: Arial, Helvetica, sans-serif;
     padding: 0;
     margin: 0;
+    overflow-anchor: none;
 }
 
 .header {
@@ -15,7 +16,7 @@ html, body {
 }
 
 .header img.loading {
-	transform-origin: 33% 50%;
+    transform-origin: 33% 50%;
     animation: spin .3s linear infinite;
 }
 
@@ -27,9 +28,32 @@ html, body {
     font-size: 2em;
 }
 
+div.controls {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 0;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(4px);
+}
+
+div.control-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
 div.control {
-    width: fit-content;
-    margin: 0 auto;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin: 0 8px;
 }
 
 div.control *, button {
@@ -37,6 +61,20 @@ div.control *, button {
     border: 1px solid #dadada;
     padding: 8px;
     margin: 8px;
+}
+
+div.controls div.control * {
+    margin: 4px;
+}
+
+button {
+    background: #fff;
+    cursor: pointer;
+}
+
+button.active {
+    background: #36bc98;
+    color: white;
 }
 
 div#main {
@@ -117,7 +155,7 @@ div#main section {
 .legend-clear-icon {
     color: red;
     text-align: center;
-	margin-bottom: 6px !important;
+    margin-bottom: 6px !important;
 }
 
 .legend-unselected {

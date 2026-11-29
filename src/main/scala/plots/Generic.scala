@@ -17,6 +17,7 @@ trait Generic(implicit annotationContext: AnnotationContext) {
   def commitAt(index: Int): Option[Meta] = None
 
   def normalizeData = annotationContext.normalized
+  def yAxisType = if (annotationContext.logarithmic) "logarithmic" else "linear"
 
   def drawLine(canvasContext: dom.CanvasRenderingContext2D, xPosition: Double, yBottom: Double, yTop: Double) = {
     canvasContext.save()
