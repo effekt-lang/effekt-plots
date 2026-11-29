@@ -29092,5 +29092,378 @@
       "commitDate": "1795807201",
       "currentDate": "1795920403"
     }
+  },
+  {
+    "effekt_llvm": {
+      "are_we_fast_yet/bounce": {
+        "mean": 0.00097644785709239,
+        "stddev": 0.00022329119677549428,
+        "arg": 50
+      },
+      "are_we_fast_yet/list_tail": {
+        "mean": 0.0009330844311455108,
+        "stddev": 0.000381966243069301,
+        "arg": 15
+      },
+      "are_we_fast_yet/mandelbrot": {
+        "mean": 0.0007849197358043623,
+        "stddev": 0.00021269272301489408,
+        "arg": 1
+      },
+      "are_we_fast_yet/nbody": {
+        "mean": 0.0008552616286253376,
+        "stddev": 0.00024860588774248623,
+        "arg": 1
+      },
+      "are_we_fast_yet/permute": {
+        "mean": 0.0009525242700124873,
+        "stddev": 0.00021651808077084047,
+        "arg": 6
+      },
+      "are_we_fast_yet/queens": {
+        "mean": 0.0007924684614595458,
+        "stddev": 0.00025580596767623326,
+        "arg": 8
+      },
+      "are_we_fast_yet/sieve": {
+        "mean": 0.0009594504009937892,
+        "stddev": 0.00020115722805126072,
+        "arg": 5000
+      },
+      "are_we_fast_yet/storage": {
+        "mean": 0.0018636674587430668,
+        "stddev": 0.0002199933366039415,
+        "arg": 1
+      },
+      "are_we_fast_yet/towers": {
+        "mean": 0.0010703426847119084,
+        "stddev": 0.00022813190031644476,
+        "arg": 13
+      },
+      "duality_of_compilation/erase_unused": {
+        "mean": 0.0007696182326911514,
+        "stddev": 0.0002215760302794768,
+        "arg": 10000
+      },
+      "duality_of_compilation/factorial_accumulator": {
+        "mean": 0.038365992475789486,
+        "stddev": 0.000878580846367553,
+        "arg": 10000000
+      },
+      "duality_of_compilation/fibonacci_recursive": {
+        "mean": 0.57066288262,
+        "stddev": 0.007625075854647741,
+        "arg": 40
+      },
+      "duality_of_compilation/iterate_increment": {
+        "mean": 0.0007167759519076778,
+        "stddev": 0.00012761621506482667,
+        "arg": 100000000
+      },
+      "duality_of_compilation/lookup_tree": {
+        "mean": 0.85659666544,
+        "stddev": 0.09169453977516724,
+        "arg": 10000000
+      },
+      "duality_of_compilation/match_options": {
+        "mean": 0.1622085234325,
+        "stddev": 0.007904126215381169,
+        "arg": 10000000
+      },
+      "duality_of_compilation/sum_range": {
+        "mean": 0.7586170647399999,
+        "stddev": 0.046947349375304204,
+        "arg": 10000000
+      },
+      "effect_handlers_bench/countdown": {
+        "mean": 0.000947216708944101,
+        "stddev": 0.00036140378305931427,
+        "arg": 200000000
+      },
+      "effect_handlers_bench/iterator": {
+        "mean": 0.01151118181300412,
+        "stddev": 0.0004483455499193133,
+        "arg": 40000000
+      },
+      "effect_handlers_bench/nqueens": {
+        "mean": 0.39643227583999996,
+        "stddev": 0.006289172529520665,
+        "arg": 12
+      },
+      "effect_handlers_bench/parsing_dollars": {
+        "mean": 0.0007101265855099634,
+        "stddev": 0.00021342119583993613,
+        "arg": 20000
+      },
+      "effect_handlers_bench/product_early": {
+        "mean": 0.309365826,
+        "stddev": 0.005435709842108123,
+        "arg": 100000
+      },
+      "effect_handlers_bench/resume_nontail": {
+        "mean": 0.059916494663333326,
+        "stddev": 0.0010507329576474643,
+        "arg": 10000
+      },
+      "effect_handlers_bench/tree_explore": {
+        "mean": 0.20070243818,
+        "stddev": 0.00237256842913153,
+        "arg": 16
+      },
+      "effect_handlers_bench/triples": {
+        "mean": 0.02488929517933885,
+        "stddev": 0.0008661509415982694,
+        "arg": 300
+      }
+    },
+    "effekt_js": {
+      "are_we_fast_yet/bounce": {
+        "mean": 0.047828147171538465,
+        "stddev": 0.0018477336312627708,
+        "arg": 50
+      },
+      "are_we_fast_yet/list_tail": {
+        "mean": 0.04533457105096775,
+        "stddev": 0.0011970293982062734,
+        "arg": 15
+      },
+      "are_we_fast_yet/mandelbrot": {
+        "mean": 0.041770660007058834,
+        "stddev": 0.0011859261479452066,
+        "arg": 1
+      },
+      "are_we_fast_yet/nbody": {
+        "mean": 0.042550557455362306,
+        "stddev": 0.0013528963191705204,
+        "arg": 1
+      },
+      "are_we_fast_yet/permute": {
+        "mean": 0.05018922621543861,
+        "stddev": 0.0011821962416951996,
+        "arg": 6
+      },
+      "are_we_fast_yet/queens": {
+        "mean": 0.04353812826746269,
+        "stddev": 0.0016223061427773063,
+        "arg": 8
+      },
+      "are_we_fast_yet/sieve": {
+        "mean": 0.0440166416275,
+        "stddev": 0.0011612834335492626,
+        "arg": 5000
+      },
+      "are_we_fast_yet/storage": {
+        "mean": 0.05002490705142858,
+        "stddev": 0.0015191685469345974,
+        "arg": 1
+      },
+      "are_we_fast_yet/towers": {
+        "mean": 0.051638176527142865,
+        "stddev": 0.0015796567935546656,
+        "arg": 13
+      },
+      "duality_of_compilation/erase_unused": {
+        "mean": 0.04182112779223882,
+        "stddev": 0.0009195353409411881,
+        "arg": 10000
+      },
+      "duality_of_compilation/factorial_accumulator": {
+        "mean": 0.20523372720285712,
+        "stddev": 0.004215903959725951,
+        "arg": 10000000
+      },
+      "duality_of_compilation/fibonacci_recursive": {
+        "mean": 12.19818827978,
+        "stddev": 0.0671804178073346,
+        "arg": 40
+      },
+      "duality_of_compilation/iterate_increment": {
+        "mean": 0.21976709844461534,
+        "stddev": 0.0036012015241083206,
+        "arg": 100000000
+      },
+      "duality_of_compilation/lookup_tree": {
+        "mean": 5.02037708744,
+        "stddev": 0.2502813790705374,
+        "arg": 10000000
+      },
+      "duality_of_compilation/match_options": {
+        "mean": 3.4621494395,
+        "stddev": 0.036119267904891984,
+        "arg": 10000000
+      },
+      "duality_of_compilation/sum_range": {
+        "mean": 9.82514655372,
+        "stddev": 0.20576445752565578,
+        "arg": 10000000
+      },
+      "effect_handlers_bench/countdown": {
+        "mean": 0.27395314594000003,
+        "stddev": 0.0034465396784737544,
+        "arg": 200000000
+      },
+      "effect_handlers_bench/iterator": {
+        "mean": 0.25215076767636363,
+        "stddev": 0.0031269251000681296,
+        "arg": 40000000
+      },
+      "effect_handlers_bench/nqueens": {
+        "mean": 1.6415534970199999,
+        "stddev": 0.016850492636782045,
+        "arg": 12
+      },
+      "effect_handlers_bench/parsing_dollars": {
+        "mean": 0.35444276896,
+        "stddev": 0.003519998388247494,
+        "arg": 20000
+      },
+      "effect_handlers_bench/product_early": {
+        "mean": 2.06193646254,
+        "stddev": 0.14953736867267167,
+        "arg": 100000
+      },
+      "effect_handlers_bench/resume_nontail": {
+        "mean": 0.72722273302,
+        "stddev": 0.01995381660951453,
+        "arg": 10000
+      },
+      "effect_handlers_bench/tree_explore": {
+        "mean": 1.46277822856,
+        "stddev": 0.04109999364512908,
+        "arg": 16
+      },
+      "effect_handlers_bench/triples": {
+        "mean": 0.27212840598545457,
+        "stddev": 0.006211750384708232,
+        "arg": 300
+      }
+    },
+    "effekt_chez-cps": {
+      "are_we_fast_yet/bounce": {
+        "mean": 0.09107109973875001,
+        "stddev": 0.004024457889848952,
+        "arg": 50
+      },
+      "are_we_fast_yet/list_tail": {
+        "mean": 0.08752927627428572,
+        "stddev": 0.0034694613799522425,
+        "arg": 15
+      },
+      "are_we_fast_yet/mandelbrot": {
+        "mean": 0.08678262949374999,
+        "stddev": 0.00292465451060857,
+        "arg": 1
+      },
+      "are_we_fast_yet/nbody": {
+        "mean": 0.09340447406482759,
+        "stddev": 0.003493202155174739,
+        "arg": 1
+      },
+      "are_we_fast_yet/permute": {
+        "mean": 0.08534741214909092,
+        "stddev": 0.0021674245419476155,
+        "arg": 6
+      },
+      "are_we_fast_yet/queens": {
+        "mean": 0.08636889215874997,
+        "stddev": 0.002333166470568571,
+        "arg": 8
+      },
+      "are_we_fast_yet/sieve": {
+        "mean": 0.08415032724060606,
+        "stddev": 0.0024958536615427916,
+        "arg": 5000
+      },
+      "are_we_fast_yet/storage": {
+        "mean": 0.08642679496823527,
+        "stddev": 0.003226623753530918,
+        "arg": 1
+      },
+      "are_we_fast_yet/towers": {
+        "mean": 0.08598092090540539,
+        "stddev": 0.0029812985334485864,
+        "arg": 13
+      },
+      "duality_of_compilation/erase_unused": {
+        "mean": 0.08368171780210526,
+        "stddev": 0.003214476422292786,
+        "arg": 10000
+      },
+      "duality_of_compilation/factorial_accumulator": {
+        "mean": 0.21413864884769235,
+        "stddev": 0.0025044154097983093,
+        "arg": 10000000
+      },
+      "duality_of_compilation/fibonacci_recursive": {
+        "mean": 1.1989280445000001,
+        "stddev": 0.015487013030692285,
+        "arg": 40
+      },
+      "duality_of_compilation/iterate_increment": {
+        "mean": 0.22653626352333334,
+        "stddev": 0.005322504311650458,
+        "arg": 100000000
+      },
+      "duality_of_compilation/lookup_tree": {
+        "mean": 1.4330573639800002,
+        "stddev": 0.15972845582772993,
+        "arg": 10000000
+      },
+      "duality_of_compilation/match_options": {
+        "mean": 0.6048316086000001,
+        "stddev": 0.023312713524599918,
+        "arg": 10000000
+      },
+      "duality_of_compilation/sum_range": {
+        "mean": 2.3027916211200004,
+        "stddev": 0.07203733453000846,
+        "arg": 10000000
+      },
+      "effect_handlers_bench/countdown": {
+        "mean": 0.37075148268,
+        "stddev": 0.014048429997301255,
+        "arg": 200000000
+      },
+      "effect_handlers_bench/iterator": {
+        "mean": 0.13146699129636363,
+        "stddev": 0.002886960491772012,
+        "arg": 40000000
+      },
+      "effect_handlers_bench/nqueens": {
+        "mean": 0.39895302936,
+        "stddev": 0.0031009797192305586,
+        "arg": 12
+      },
+      "effect_handlers_bench/parsing_dollars": {
+        "mean": 0.313693876,
+        "stddev": 0.0026867867576986964,
+        "arg": 20000
+      },
+      "effect_handlers_bench/product_early": {
+        "mean": 0.35486936896000004,
+        "stddev": 0.003946489397829786,
+        "arg": 100000
+      },
+      "effect_handlers_bench/resume_nontail": {
+        "mean": 0.26126361962,
+        "stddev": 0.0037085924087348816,
+        "arg": 10000
+      },
+      "effect_handlers_bench/tree_explore": {
+        "mean": 0.36230720198000005,
+        "stddev": 0.006316857615669704,
+        "arg": 16
+      },
+      "effect_handlers_bench/triples": {
+        "mean": 0.11295114666,
+        "stddev": 0.0027845823820977092,
+        "arg": 300
+      }
+    },
+    "meta": {
+      "commit": "04c0b368a",
+      "commitDate": "1795807201",
+      "currentDate": "1795976678"
+    }
   }
 ]
