@@ -1,5 +1,7 @@
 #!/bin/env bash
-set -e
+set -eo pipefail
+
+ulimit -n 65536
 
 >&2 echo "::group::$0"
 
@@ -12,12 +14,9 @@ tmpfile=$(mktemp /tmp/massif_effekt.XXXXX)
 
 # command -> arg -> json
 profile() {
-	if valgrind --tool=massif --time-unit=i --massif-out-file="$tmpfile" $1 >/dev/null; then
-		grep -E "^(time|mem_heap_B)=" "$tmpfile" | cut -d= -f2 | paste - - |
-			jq -Rn --argjson arg "$2" '[inputs | split("\t") | map(tonumber)] | {time: map(.[0]), heap: map(.[1]), arg: $arg}'
-	else
-		echo "{\"arg\": $2}"
-	fi
+	valgrind --tool=massif --time-unit=i --massif-out-file="$tmpfile" $1 >/dev/null
+	grep -E "^(time|mem_heap_B)=" "$tmpfile" | cut -d= -f2 | paste - - |
+		jq -Rn --argjson arg "$2" '[inputs | split("\t") | map(tonumber)] | {time: map(.[0]), heap: map(.[1]), arg: $arg}'
 }
 
 {
@@ -31,6 +30,7 @@ profile() {
 				outfile="out/$(basename "$file" .effekt)"
 
 				echo "{\"$filename\":"
+				rm -f "$outfile"
 				effekt --backend "$backend" -b "$file" >&2
 				profile "./$outfile ${arr[1]}" "${arr[1]}"
 				echo "}"
